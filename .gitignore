@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Local database and uploads
+instance/
+*.db
+*.sqlite3
+
+# Secrets
+.env
+
+# Editors and OS noise
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

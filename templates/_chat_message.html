@@ -1,0 +1,77 @@
+{# One message in the conversation. Used by the page and by the JSON reply,
+   so a message added by JavaScript looks exactly like one rendered on load. #}
+{% macro render(m, conv, chips_on=True) %}
+{% set payload = m.payload or {} %}
+<div class="msg msg-{{ m.role }}{% if m.kind != 'text' %} msg-{{ m.kind }}{% endif %}">
+  <div class="bubble">
+    {% if m.text %}<p class="msg-text">{{ m.text }}</p>{% endif %}
+
+    {% if m.kind == 'cards' and payload['items'] %}
+      <div class="chat-cards">
+        {% for c in payload['items'] %}{% include "_chat_card.html" %}{% endfor %}
+      </div>
+      {% if payload.total and payload.total > payload['items']|length %}
+        <p class="tiny muted">Showing {{ payload['items']|length }} of {{ payload.total }} that matched.</p>
+      {% endif %}
+    {% endif %}
+
+    {% if payload.facts %}
+      <ul class="chat-facts">
+        {% for fact in payload.facts %}<li>{{ fact }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+
+    {% if m.kind == 'plan' and payload.plan %}
+      <div class="chat-plan">
+        {% for day in payload.plan.days %}
+          <div class="plan-day">
+            <h4>{{ day.date|short_date }}{% if day.label %} · {{ day.label }}{% endif %}</h4>
+            <dl>
+              {% for slot in ['morning', 'afternoon', 'evening'] %}
+                {% if day[slot] %}
+                  <dt>{{ slot|capitalize }}</dt>
+                  <dd>{{ day[slot] }}</dd>
+                {% endif %}
+              {% endfor %}
+            </dl>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if m.kind == 'booking' and payload.card %}
+      <div class="chat-booking">
+        <div class="chat-booking-head">
+          {% if payload.card.image %}
+            <img src="{{ url_for('static', filename=payload.card.image) }}" alt="">
+          {% endif %}
+          <div>
+            <h4>{{ payload.card.name }}</h4>
+            <p class="tiny muted">{{ payload.card.place }}, {{ payload.card.state }}</p>
+          </div>
+        </div>
+        <dl class="chat-booking-facts">
+          <div><dt>Dates</dt><dd>{{ payload.check_in|nice_date }} to {{ payload.check_out|nice_date }} ({{ payload.nights }} night{{ '' if payload.nights == 1 else 's' }})</dd></div>
+          <div><dt>Guests</dt><dd>{{ payload.guests }} in {{ payload.rooms }} room{{ '' if payload.rooms == 1 else 's' }}</dd></div>
+          <div><dt>Price</dt><dd>{{ payload.nightly_total|inr }} + {{ payload.service_fee|inr }} service fee = <strong>{{ payload.total|inr }}</strong></dd></div>
+          <div><dt>Guest</dt><dd>{{ payload.guest_name }}{% if payload.guest_email %} · {{ payload.guest_email }} · {{ payload.guest_phone }}{% else %} · sample details{% endif %}</dd></div>
+          {% if payload.reference %}
+            <div><dt>Reference</dt><dd><strong>{{ payload.reference }}</strong></dd></div>
+          {% endif %}
+        </dl>
+        {% if payload.url %}
+          <a class="btn btn-ghost btn-small" href="{{ payload.url }}">Open the booking</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+
+  {% if m.chips and chips_on %}
+    <form class="chat-chips" method="post" action="{{ url_for('pages.chat_post', conversation_id=conv.id) }}">
+      {% for chip in m.chips %}
+        <button class="chip chip-say" type="submit" name="message" value="{{ chip }}">{{ chip }}</button>
+      {% endfor %}
+    </form>
+  {% endif %}
+</div>
+{% endmacro %}

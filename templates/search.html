@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "macros.html" import search_form, stay_card %}
+{% block title %}Search stays · StaySouth{% endblock %}
+
+{% block content %}
+<section class="wrap section section-top">
+  {{ search_form(states, types, place=filters.place or '', state=filters.state or '',
+                 type_=filters.property_type or '', check_in=check_in, check_out=check_out,
+                 guests=guests, compact=true) }}
+</section>
+
+<section class="wrap search-layout">
+  <aside class="filters">
+    <form method="get" action="{{ url_for('pages.search') }}">
+      <input type="hidden" name="place" value="{{ filters.place or '' }}">
+      <input type="hidden" name="state" value="{{ filters.state or '' }}">
+      <input type="hidden" name="type" value="{{ filters.property_type or '' }}">
+      <input type="hidden" name="check_in" value="{{ check_in }}">
+      <input type="hidden" name="check_out" value="{{ check_out }}">
+      <input type="hidden" name="guests" value="{{ guests }}">
+
+      <h3>Budget per night</h3>
+      <div class="filter-row">
+        <label>Min
+          <input type="number" name="min_price" min="0" step="500" placeholder="0"
+                 value="{{ filters.min_price if filters.min_price is not none else '' }}">
+        </label>
+        <label>Max
+          <input type="number" name="max_price" min="0" step="500" placeholder="Any"
+                 value="{{ filters.max_price if filters.max_price is not none else '' }}">
+        </label>
+      </div>
+
+      <h3>Sort by</h3>
+      <select name="sort">
+        <option value="recommended" {% if sort == 'recommended' %}selected{% endif %}>Recommended</option>
+        <option value="price_low" {% if sort == 'price_low' %}selected{% endif %}>Price: low to high</option>
+        <option value="price_high" {% if sort == 'price_high' %}selected{% endif %}>Price: high to low</option>
+        <option value="name" {% if sort == 'name' %}selected{% endif %}>Name</option>
+      </select>
+
+      <button class="btn btn-block" type="submit">Apply filters</button>
+      <a class="clear-link" href="{{ url_for('pages.search') }}">Clear everything</a>
+    </form>
+  </aside>
+
+  <div class="results">
+    <div class="results-head">
+      <h1>{{ total }} stay{{ '' if total == 1 else 's' }}
+        {% if filters.place %}near {{ filters.place }}{% elif filters.state %}in {{ filters.state }}{% endif %}
+      </h1>
+      {% if check_in and check_out %}
+        <p class="muted">{{ check_in|nice_date }} to {{ check_out|nice_date }} · only stays with a room free are shown</p>
+      {% else %}
+        <p class="muted">Add dates to see what is actually free.</p>
+      {% endif %}
+    </div>
+
+    {% if results %}
+      <div class="card-grid card-grid-2">
+        {% for p in results %}{{ stay_card(p, check_in, check_out) }}{% endfor %}
+      </div>
+    {% else %}
+      <div class="empty">
+        <h2>Nothing matched</h2>
+        <p>Try a wider budget, fewer guests, or another set of dates.</p>
+        <a class="btn" href="{{ url_for('pages.search') }}">Start again</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

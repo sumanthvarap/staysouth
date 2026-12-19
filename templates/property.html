@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% block title %}{{ p.name }} · StaySouth{% endblock %}
+
+{% block content %}
+<section class="wrap property-top">
+  <nav class="crumbs">
+    <a href="{{ url_for('pages.search') }}">Stays</a>
+    <span>/</span>
+    <a href="{{ url_for('pages.search', state=p.state) }}">{{ p.state }}</a>
+    <span>/</span>
+    <span>{{ p.place }}</span>
+  </nav>
+
+  <div class="gallery">
+    <figure class="gallery-main">
+      {% if images %}
+        <img src="{{ url_for('static', filename=images[0].path) }}" alt="{{ images[0].caption }}">
+        <figcaption>{{ images[0].caption }} <span class="muted">· {{ images[0].credit }}</span></figcaption>
+      {% endif %}
+    </figure>
+    <div class="gallery-side">
+      {% for image in images[1:3] %}
+        <figure>
+          <img src="{{ url_for('static', filename=image.path) }}" alt="{{ image.caption }}">
+        </figure>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="wrap property-layout">
+  <div class="property-main">
+    <span class="chip chip-type">{{ p.type|capitalize }}</span>
+    <h1>{{ p.name }}</h1>
+    <p class="property-place">{{ p.place }}, {{ p.district }} district, {{ p.state }}</p>
+
+    <div class="facts">
+      <div><span class="fact-label">From</span><strong>{{ p.price_per_night|inr }}</strong> / night</div>
+      <div><span class="fact-label">Guests</span><strong>{{ p.max_guests }}</strong> per room</div>
+      <div><span class="fact-label">Rooms</span><strong>{{ p.rooms }}</strong> in this demo</div>
+      <div><span class="fact-label">Free on your dates</span><strong id="facts-free">{{ rooms_free }}</strong></div>
+    </div>
+
+    <h2>About this stay</h2>
+    <p class="lede">{{ p.summary }}</p>
+    <p>{{ p.description }}</p>
+
+    <h2>What is here</h2>
+    <ul class="amenities">
+      {% for a in p.amenities %}<li>{{ a }}</li>{% endfor %}
+    </ul>
+
+    <h2>A plan for your days</h2>
+    <div class="plan">
+      {% if plan.state == 'model' %}
+        {% if plan.intro %}<p class="plan-intro">{{ plan.intro }}</p>{% endif %}
+        <ol class="plan-days">
+          {% for day in plan.days %}
+            <li>
+              <div class="plan-head">
+                <span class="plan-day">Day {{ loop.index }}</span>
+                <span class="plan-date">{{ day.date|nice_date }}</span>
+              </div>
+              <dl class="plan-slots">
+                {% for slot in ['morning', 'afternoon', 'evening'] %}
+                  {% if day[slot] %}
+                    <dt>{{ slot|capitalize }}</dt>
+                    <dd>{{ day[slot] }}</dd>
+                  {% endif %}
+                {% endfor %}
+              </dl>
+            </li>
+          {% endfor %}
+        </ol>
+        <p class="tiny muted">
+          Written by {{ plan.model }} from the places below, for the first {{ plan.days|length }}
+          of your {{ plan.nights }} night{{ '' if plan.nights == 1 else 's' }}. Times are
+          suggestions, not bookings, and the places are open to everyone.
+        </p>
+      {% else %}
+        <p class="plan-message">{{ plan.message }}</p>
+        {% if plan.model and plan.state != 'empty' %}
+          <a class="btn btn-ghost" href="{{ url_for('pages.stay', slug=p.slug, check_in=check_in, check_out=check_out, plan=1) }}">Plan my days</a>
+        {% endif %}
+      {% endif %}
+
+      {% if plan.places %}
+        <h3 class="plan-nearby-head">
+          {% if plan.state == 'model' %}The places this plan is built from{% else %}Within reach of {{ p.place }}{% endif %}
+        </h3>
+        <ul class="nearby">
+          {% for place in plan.places %}
+            <li>
+              <div class="nearby-head">
+                <strong>{{ place.name }}</strong>
+                <span class="chip chip-kind">{{ place.kind }}</span>
+                <span class="nearby-meta">{% if place.approx_km %}about {{ place.approx_km }} km{% else %}in the district{% endif %}</span>
+              </div>
+              <span class="nearby-blurb">{{ place.blurb }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+        <p class="tiny muted">
+          These are real places in {{ p.district }} district. The distances are rough road
+          distances from {{ p.place }}, not from the gate.
+        </p>
+      {% endif %}
+    </div>
+
+    <h2>Weather for your nights</h2>
+    <div id="forecast" data-slug="{{ p.slug }}" data-check-in="{{ check_in }}" data-check-out="{{ check_out }}">
+      {% if forecast.available %}
+        <div class="forecast">
+          {% for day in forecast.days %}
+            <div class="forecast-day">
+              <span class="forecast-date">{{ day.date[8:] }}/{{ day.date[5:7] }}</span>
+              <span class="forecast-dot icon-{{ day.icon }}"></span>
+              <span class="forecast-temp">{{ day.max }}° <small>{{ day.min }}°</small></span>
+              <span class="forecast-label">{{ day.label }}{% if day.rain_mm %} · {{ day.rain_mm }} mm{% endif %}</span>
+            </div>
+          {% endfor %}
+        </div>
+        <p class="tiny muted">Forecast from Open-Meteo for the nights you picked.</p>
+      {% else %}
+        <p class="muted">{{ forecast.reason }}</p>
+      {% endif %}
+    </div>
+
+    <h2>Where it is</h2>
+    <p class="muted">{{ p.address }}</p>
+    <div class="map">
+      <iframe src="{{ map_src }}" title="Map of {{ p.name }}" loading="lazy"></iframe>
+    </div>
+    <p class="tiny muted">
+      Map pins the town, not the gate.
+      {% if p.website %}<a href="{{ p.website }}" target="_blank" rel="noopener">The property's own site</a> has the exact directions.{% endif %}
+    </p>
+
+    <h2>About this listing</h2>
+    <p class="tiny muted">
+      {{ p.source_note }} The price shown is an indicative "from" rate in rupees, the room count is
+      sample inventory for this demo, and the photos are Creative Commons pictures of the area
+      rather than photographs of the property.
+    </p>
+  </div>
+
+  <aside class="booking-side">
+    <form class="booking-card" method="post" action="{{ url_for('pages.book', slug=p.slug) }}" id="booking-form" data-price="{{ p.price_per_night }}" data-rooms="{{ p.rooms }}">
+      <p class="booking-price">{{ p.price_per_night|inr }} <small>/ night</small></p>
+
+      {% if errors.get('form') %}<p class="alert">{{ errors.get('form') }}</p>{% endif %}
+
+      <div class="booking-row">
+        <label>Check-in
+          <input type="date" name="check_in" value="{{ form.get('check_in', check_in) }}" data-date-start required>
+          {% if errors.get('check_in') %}<span class="err">{{ errors.get('check_in') }}</span>{% endif %}
+        </label>
+        <label>Check-out
+          <input type="date" name="check_out" value="{{ form.get('check_out', check_out) }}" data-date-end required>
+          {% if errors.get('check_out') %}<span class="err">{{ errors.get('check_out') }}</span>{% endif %}
+        </label>
+      </div>
+
+      <div class="booking-row">
+        <label>Guests
+          <select name="guests">
+            {% for n in range(1, p.max_guests + 1) %}
+              <option value="{{ n }}" {% if form.get('guests')|string == n|string %}selected{% endif %}>{{ n }}</option>
+            {% endfor %}
+          </select>
+          {% if errors.get('guests') %}<span class="err">{{ errors.get('guests') }}</span>{% endif %}
+        </label>
+        <label>Rooms
+          <select name="rooms">
+            {% for n in range(1, [3, p.rooms]|min + 1) %}
+              <option value="{{ n }}" {% if form.get('rooms')|string == n|string %}selected{% endif %}>{{ n }}</option>
+            {% endfor %}
+          </select>
+          {% if errors.get('rooms') %}<span class="err">{{ errors.get('rooms') }}</span>{% endif %}
+        </label>
+      </div>
+
+      <p class="avail-line" id="availability" data-slug="{{ p.slug }}">
+        <span class="dot"></span> <span class="avail-text">Checking availability…</span>
+      </p>
+
+      <div class="estimate" id="estimate">
+        <div class="estimate-row"><span>Total for the stay</span><strong>{{ (p.price_per_night * nights)|inr }}</strong></div>
+        <p class="tiny muted">Includes a 2% demo service fee. No payment is taken.</p>
+      </div>
+
+      <hr>
+
+      {% if demo_mode %}
+        <div class="demo-note">
+          <strong>Demo mode: no details are collected.</strong>
+          This booking is written under sample guest details ("Demo guest"), so there is
+          nothing to fill in here. Any email address or phone number typed into the chat is
+          stripped out before anything is stored.
+        </div>
+      {% else %}
+        <label class="stacked">Full name
+          <input type="text" name="guest_name" value="{{ form.get('guest_name', '') }}" placeholder="Your name" required>
+          {% if errors.get('guest_name') %}<span class="err">{{ errors.get('guest_name') }}</span>{% endif %}
+        </label>
+        <label class="stacked">Email
+          <input type="email" name="guest_email" value="{{ form.get('guest_email', '') }}" placeholder="you@example.com" required>
+          {% if errors.get('guest_email') %}<span class="err">{{ errors.get('guest_email') }}</span>{% endif %}
+        </label>
+        <label class="stacked">Phone
+          <input type="tel" name="guest_phone" value="{{ form.get('guest_phone', '') }}" placeholder="+91..." required>
+          {% if errors.get('guest_phone') %}<span class="err">{{ errors.get('guest_phone') }}</span>{% endif %}
+        </label>
+        <label class="stacked">Anything the host should know (optional)
+          <textarea name="notes" rows="2" placeholder="Late arrival, dietary needs...">{{ form.get('notes', '') }}</textarea>
+        </label>
+      {% endif %}
+
+      <button class="btn btn-block" type="submit" id="book-button">Book this stay</button>
+      <p class="tiny muted">
+        This is a demo booking. Nothing is charged, no email is sent, and the property does not
+        receive the booking.
+      </p>
+    </form>
+  </aside>
+</section>
+{% endblock %}

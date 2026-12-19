@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Photo credits · StaySouth{% endblock %}
+
+{% block content %}
+<section class="wrap section">
+  <h1>Photo credits</h1>
+  <p class="muted">
+    The photographs on this site are Creative Commons images of the area, taken from Wikimedia
+    Commons, not photographs of the properties themselves. Each one is credited below with its
+    licence and a link to the original file.
+  </p>
+  <table class="credits-table">
+    <thead><tr><th>Used for</th><th>Image</th><th>Credit</th><th>Licence</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+        <tr>
+          <td><a href="{{ url_for('pages.stay', slug=r.slug) }}">{{ r.property_name }}</a></td>
+          <td>{{ r.caption }}</td>
+          <td><a href="{{ r.source_url }}" target="_blank" rel="noopener">{{ r.credit }}</a></td>
+          <td>{{ r.license }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

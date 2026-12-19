@@ -1,0 +1,18 @@
+{# A stay inside the conversation. Everything on it comes from the row that
+   the search returned: the picture, the price, the guest limit, the rooms. #}
+<a class="chat-card" href="{{ url_for('pages.stay', slug=c.slug, check_in=c.check_in, check_out=c.check_out) }}">
+  {% if c.image %}
+    <img class="chat-card-img" src="{{ url_for('static', filename=c.image) }}" alt="" loading="lazy">
+  {% endif %}
+  <div class="chat-card-body">
+    <p class="chat-card-place">{{ c.place }}, {{ c.state }} · {{ c.type|capitalize }}</p>
+    <h4>{{ c.name }}</h4>
+    <p class="chat-card-summary">{{ c.summary }}</p>
+    <p class="chat-card-meta">
+      <strong>{{ c.price|inr }}</strong> a night · up to {{ c.guests }} guests
+      {% if c.rooms_free is not none %}
+        · <span class="{% if c.rooms_free < 1 %}is-out{% endif %}">{{ c.rooms_free }} of {{ c.rooms }} rooms free</span>
+      {% endif %}
+    </p>
+  </div>
+</a>

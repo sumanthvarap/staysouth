@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Booking {{ b.reference }} · StaySouth{% endblock %}
+
+{% block content %}
+<section class="wrap narrow section">
+  <div class="confirm-card">
+    <p class="eyebrow">Booking confirmed</p>
+    <h1>You're going to {{ b.place }}.</h1>
+    <p class="confirm-ref">Reference <strong>{{ b.reference }}</strong></p>
+    <div class="demo-note">
+      <strong>This is a demo booking.</strong>
+      No payment was taken, the property has not been contacted, and no email was sent.
+      {% if demo_mode %}It is held under sample guest details, so no contact details were stored.{% endif %}
+    </div>
+    <p class="muted">Keep this reference. You can look the booking up again from Find a booking.</p>
+
+    <dl class="confirm-grid">
+      <div><dt>Stay</dt><dd>{{ b.property_name }}</dd></div>
+      <div><dt>Where</dt><dd>{{ b.place }}, {{ b.district }}, {{ b.state }}</dd></div>
+      <div><dt>Check-in</dt><dd>{{ b.check_in|nice_date }}</dd></div>
+      <div><dt>Check-out</dt><dd>{{ b.check_out|nice_date }}</dd></div>
+      <div><dt>Nights</dt><dd>{{ b.nights }}</dd></div>
+      <div><dt>Guests</dt><dd>{{ b.guests }}</dd></div>
+      <div><dt>Rooms</dt><dd>{{ b.rooms }}</dd></div>
+      <div><dt>Total</dt><dd><strong>{{ b.total_amount|inr }}</strong></dd></div>
+      <div><dt>Name</dt><dd>{{ b.guest_name }}</dd></div>
+      {% if demo_mode %}
+        <div><dt>Contact</dt><dd>Sample details only</dd></div>
+      {% else %}
+        <div><dt>Contact</dt><dd>{{ b.guest_email }}<br>{{ b.guest_phone }}</dd></div>
+      {% endif %}
+      <div><dt>Booked</dt><dd>{{ b.created_at[:10]|nice_date }}</dd></div>
+      <div><dt>Status</dt><dd>{{ b.status|capitalize }}</dd></div>
+    </dl>
+
+    {% if b.notes %}<p class="muted"><strong>Notes:</strong> {{ b.notes }}</p>{% endif %}
+
+    <div class="confirm-actions">
+      <a class="btn" href="{{ url_for('pages.stay', slug=b.slug) }}">Back to the stay</a>
+      <a class="btn btn-ghost" href="{{ url_for('pages.search') }}">Find another stay</a>
+    </div>
+
+    <p class="tiny muted">
+      In a real build this page would be followed by an email and a payment step. Here it is
+      the end of the flow: nothing is charged, nothing is sent, and the property never hears
+      about it.
+    </p>
+  </div>
+</section>
+{% endblock %}

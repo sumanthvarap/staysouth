@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% from "macros.html" import search_form, stay_card %}
+
+{% block content %}
+<section class="wrap browse-banner">
+  <div>
+    <h2>The concierge does all of this in one conversation</h2>
+    <p class="muted">Describe the trip and it searches, answers, plans the days and books. These pages stay as the manual way in.</p>
+  </div>
+  <a class="btn" href="{{ url_for('pages.home') }}">Open the concierge</a>
+</section>
+
+<section class="hero">
+  <div class="hero-media">
+    <img src="{{ url_for('static', filename='img/hero.jpg') }}" alt="Tea country in the Western Ghats">
+  </div>
+  <div class="wrap hero-inner">
+    <p class="eyebrow">Karnataka · Kerala · Tamil Nadu · Andhra Pradesh</p>
+    <h1>Find a homestay in the hills,<br>the backwaters or by the sea.</h1>
+    <p class="hero-sub">
+      {{ counts.values()|sum(attribute='total') }} places to stay across South India, from family
+      homestays to plantation resorts. Search by place, dates and budget, then book.
+    </p>
+    <form class="trip-form" action="{{ url_for('pages.trip') }}" method="get">
+      <label class="trip-label" for="q">Or just describe the trip</label>
+      <div class="trip-row">
+        <textarea id="q" name="q" rows="2" placeholder="Quiet homestay near Munnar for two, under 15,000, with breakfast"></textarea>
+        <div class="trip-side">
+          <label class="trip-date">Check-in
+            <input type="date" name="check_in" value="{{ check_in }}" data-date-start>
+          </label>
+          <label class="trip-date">Check-out
+            <input type="date" name="check_out" value="{{ check_out }}" data-date-end>
+          </label>
+          <button class="btn btn-light" type="submit">Find stays</button>
+        </div>
+      </div>
+      <p class="trip-note">
+        {% if ai_status.enabled %}
+          {{ ai_status.model }} reads the sentence and picks the filters. The stays come from the database.
+        {% else %}
+          Running without the language model here: the sentence is read with keyword matching.
+        {% endif %}
+      </p>
+    </form>
+
+    <p class="hero-or">or search by filters</p>
+    {{ search_form(states, types, check_in=check_in, check_out=check_out) }}
+  </div>
+</section>
+
+<section class="wrap section">
+  <div class="section-head">
+    <h2>Pick a state</h2>
+    <p class="muted">Four states, four very different holidays.</p>
+  </div>
+  <div class="state-grid">
+    {% set tiles = {
+      'Karnataka': 'img/coorg-4.jpg',
+      'Kerala': 'img/kumarakom-3.jpg',
+      'Tamil Nadu': 'img/ooty-3.jpg',
+      'Andhra Pradesh': 'img/araku-2.jpg'
+    } %}
+    {% for s in states %}
+      <a class="state-tile" href="{{ url_for('pages.search', state=s) }}">
+        <img src="{{ url_for('static', filename=tiles[s]) }}" alt="">
+        <span class="state-tile-body">
+          <strong>{{ s }}</strong>
+          <span>{{ counts[s]['total'] if s in counts else 0 }} stays · from {{ counts[s]['from_price']|inr if s in counts else '—' }}</span>
+        </span>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="wrap section">
+  <div class="section-head">
+    <h2>Stays worth the drive</h2>
+    <p class="muted">Plantation houses, backwater resorts and hill hotels we would book ourselves.</p>
+  </div>
+  <div class="card-grid">
+    {% for p in featured %}{{ stay_card(p) }}{% endfor %}
+  </div>
+</section>
+
+<section class="wrap section" id="how">
+  <div class="section-head">
+    <h2>How it works</h2>
+  </div>
+  <ol class="steps">
+    <li>
+      <span class="step-number">01</span>
+      <h3>Search by place and dates</h3>
+      <p>Filter by state, town, type of stay, budget and how many people are coming. Dates you pick are checked against what is actually free.</p>
+    </li>
+    <li>
+      <span class="step-number">02</span>
+      <h3>Read the listing</h3>
+      <p>Each stay page has the real address, a map, the amenities, the forecast for your dates and the price worked out for your nights.</p>
+    </li>
+    <li>
+      <span class="step-number">03</span>
+      <h3>Book and keep the reference</h3>
+      <p>You get a booking reference straight away, and you can look it up again from the Find a booking page. No payment is taken.</p>
+    </li>
+  </ol>
+</section>
+
+{% if recent %}
+<section class="wrap section section-tight">
+  <div class="recent">
+    <h3>Booked on this copy of the site</h3>
+    <ul>
+      {% for r in recent %}
+        <li><a href="{{ url_for('pages.booking', reference=r.reference) }}">{{ r.reference }}</a>
+          <span class="muted">{{ r.property_name }}, {{ r.place }} · {{ r.nights }} night{{ '' if r.nights == 1 else 's' }} from {{ r.check_in|nice_date }}</span></li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
+<section class="wrap section">
+  <div class="callout">
+    <h2>What this project is</h2>
+    <p>
+      StaySouth is a working booking site built with Flask and SQLite. The stays are real
+      properties in Karnataka, Kerala, Tamil Nadu and Andhra Pradesh, with their real addresses
+      and links. The bookings, prices and room counts are demo data: no payment is taken and
+      nothing reaches the properties. <a href="{{ url_for('pages.credits') }}">Photos</a> are
+      Creative Commons pictures of the area.
+    </p>
+  </div>
+</section>
+{% endblock %}

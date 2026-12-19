@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}That chat is not yours · StaySouth{% endblock %}
+
+{% block content %}
+<section class="wrap narrow section">
+  <div class="confirm-card">
+    <p class="eyebrow">Not your conversation</p>
+    <h1>That chat belongs to another browser.</h1>
+    <p class="muted">
+      A conversation with the concierge is kept to the browser that started it, so a link
+      passed around cannot show somebody else's trip. There is nothing worth reading in one
+      anyway: the demo books under sample guest details, and any email address or phone
+      number typed into a chat is stripped out before it is stored.
+    </p>
+    <div class="confirm-actions">
+      <a class="btn" href="{{ url_for('pages.chat_new') }}">Start your own chat</a>
+      <a class="btn btn-ghost" href="{{ url_for('pages.browse') }}">Browse the stays</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% macro search_form(states, types, place='', state='', type_='', check_in='', check_out='', guests='', compact=false) %}
+<form class="search-form{% if compact %} search-form-compact{% endif %}" action="{{ url_for('pages.search') }}" method="get" role="search">
+  <div class="field field-wide">
+    <label for="place">Where</label>
+    <input id="place" name="place" type="text" placeholder="Coorg, Munnar, Hampi..." value="{{ place }}"
+           list="place-suggestions" autocomplete="off">
+    <datalist id="place-suggestions"></datalist>
+  </div>
+  <div class="field">
+    <label for="state">State</label>
+    <select id="state" name="state">
+      <option value="">All four</option>
+      {% for s in states %}
+        <option value="{{ s }}" {% if s == state %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="type">Type</label>
+    <select id="type" name="type">
+      <option value="">Any</option>
+      {% for t in types %}
+        <option value="{{ t }}" {% if t == type_ %}selected{% endif %}>{{ t|capitalize }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="check_in">Check-in</label>
+    <input id="check_in" name="check_in" type="date" value="{{ check_in }}" data-date-start>
+  </div>
+  <div class="field">
+    <label for="check_out">Check-out</label>
+    <input id="check_out" name="check_out" type="date" value="{{ check_out }}" data-date-end>
+  </div>
+  <div class="field field-small">
+    <label for="guests">Guests</label>
+    <select id="guests" name="guests">
+      {% for n in [1,2,3,4] %}
+        <option value="{{ n }}" {% if guests|string == n|string %}selected{% endif %}>{{ n }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field field-submit">
+    <label>&nbsp;</label>
+    <button class="btn" type="submit">Search stays</button>
+  </div>
+</form>
+{% endmacro %}
+
+{% macro stay_card(p, check_in='', check_out='', reason='') %}
+<a class="card" href="{{ url_for('pages.stay', slug=p.slug, check_in=check_in or None, check_out=check_out or None) }}">
+  <div class="card-media">
+    {% if p.image %}
+      <img src="{{ url_for('static', filename=p.image) }}" alt="" loading="lazy">
+    {% endif %}
+    <span class="chip chip-type">{{ p.type|capitalize }}</span>
+  </div>
+  <div class="card-body">
+    <p class="card-place">{{ p.place }}, {{ p.state }}</p>
+    <h3 class="card-title">{{ p.name }}</h3>
+    <p class="card-summary">{{ p.summary }}</p>
+    {% if reason %}<p class="card-reason">{{ reason }}</p>{% endif %}
+    <div class="card-foot">
+      <span class="price">{{ p.price_per_night|inr }} <small>/ night</small></span>
+      <span class="card-guests">Up to {{ p.max_guests }} guests</span>
+    </div>
+    {% if p.rooms_free is defined %}
+      <p class="card-avail {% if p.rooms_free < 1 %}card-avail-out{% endif %}">
+        {% if p.rooms_free > 0 %}{{ p.rooms_free }} of {{ p.rooms }} rooms free{% else %}Fully booked for these dates{% endif %}
+      </p>
+    {% endif %}
+  </div>
+</a>
+{% endmacro %}

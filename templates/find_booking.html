@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Find a booking · StaySouth{% endblock %}
+
+{% block content %}
+<section class="wrap narrow section">
+  <h1>Find a booking</h1>
+  <p class="muted">Enter the reference from your confirmation, for example SS-4KQ7PM.</p>
+
+  <form class="lookup-form" method="post" action="{{ url_for('pages.find_booking') }}">
+    <label class="stacked">Booking reference
+      <input type="text" name="reference" value="{{ reference }}" placeholder="SS-XXXXXX" required>
+    </label>
+    {% if error %}<p class="alert">{{ error }}</p>{% endif %}
+    <button class="btn" type="submit">Look it up</button>
+  </form>
+</section>
+{% endblock %}

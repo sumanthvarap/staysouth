@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% from "macros.html" import stay_card %}
+{% block title %}Your trip · StaySouth{% endblock %}
+
+{% block content %}
+<section class="wrap section section-top">
+  <form class="trip-form trip-form-page" action="{{ url_for('pages.trip') }}" method="get">
+    <label class="trip-label" for="q">Describe the trip in your own words</label>
+    <div class="trip-row">
+      <textarea id="q" name="q" rows="2" placeholder="Quiet homestay near Munnar for two, under 15,000, with breakfast">{{ reading.query }}</textarea>
+      <div class="trip-side">
+        <label class="trip-date">Check-in
+          <input type="date" name="check_in" value="{{ check_in }}" data-date-start>
+        </label>
+        <label class="trip-date">Check-out
+          <input type="date" name="check_out" value="{{ check_out }}" data-date-end>
+        </label>
+        <button class="btn" type="submit">Search</button>
+      </div>
+    </div>
+  </form>
+</section>
+
+<section class="wrap">
+  <div class="understood">
+    <div class="understood-head">
+      <h2>What it understood</h2>
+      <span class="source-tag {% if reading.source == 'model' %}source-model{% else %}source-rules{% endif %}">
+        {% if reading.source == 'model' %}Read by {{ reading.model }}{% else %}Read by keyword matching{% endif %}
+      </span>
+    </div>
+
+    <p class="understood-sentence">{{ reading.sentence }}</p>
+
+    {% if reading.understood %}
+      <ul class="chips">
+        {% for item in reading.understood %}
+          <li><span>{{ item.label }}</span><strong>{{ item.value }}</strong></li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    {% if reading.notice %}
+      <p class="banner banner-note">{{ reading.notice }}</p>
+    {% endif %}
+
+    {% if reading.dropped %}
+      <p class="tiny muted">Not used, because they are not in the data: {{ reading.dropped|join(', ') }}.</p>
+    {% endif %}
+
+    <details class="edit-filters">
+      <summary>Change these filters by hand</summary>
+      <form class="edit-grid" action="{{ url_for('pages.search') }}" method="get">
+        <label>Place
+          <input type="text" name="place" value="{{ filters.place or '' }}" placeholder="Anywhere">
+        </label>
+        <label>State
+          <select name="state">
+            <option value="">All four</option>
+            {% for s in states %}
+              <option value="{{ s }}" {% if s == filters.state %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>Type
+          <select name="type">
+            <option value="">Any</option>
+            {% for t in types %}
+              <option value="{{ t }}" {% if t == filters.property_type %}selected{% endif %}>{{ t|capitalize }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>Min price
+          <input type="number" name="min_price" min="0" step="500" value="{{ filters.min_price if filters.min_price is not none else '' }}">
+        </label>
+        <label>Max price
+          <input type="number" name="max_price" min="0" step="500" value="{{ filters.max_price if filters.max_price is not none else '' }}">
+        </label>
+        <label>Guests
+          <select name="guests">
+            <option value="">Any</option>
+            {% for n in [1, 2, 3, 4] %}
+              <option value="{{ n }}" {% if filters.guests == n %}selected{% endif %}>{{ n }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <input type="hidden" name="check_in" value="{{ check_in }}">
+        <input type="hidden" name="check_out" value="{{ check_out }}">
+        <button class="btn btn-ghost" type="submit">Apply</button>
+      </form>
+    </details>
+  </div>
+</section>
+
+<section class="wrap section section-tight">
+  {% if relaxed_price %}
+    <p class="banner banner-note">
+      Nothing came in {% if relaxed_price[1] %}under {{ relaxed_price[1]|inr }} a night{% else %}above {{ relaxed_price[0]|inr }} a night{% endif %},
+      so these are the closest stays, cheapest first.
+    </p>
+  {% endif %}
+
+  {% if relaxed %}
+    <p class="banner banner-note">
+      Nothing matched {{ relaxed|join(' and ')|lower }} as well as everything else, so that was
+      dropped to show you the closest stays.
+    </p>
+  {% endif %}
+
+  <div class="results-head">
+    <h1>{{ total }} stay{{ '' if total == 1 else 's' }}
+      {% if filters.place %}near {{ filters.place }}{% elif filters.state %}in {{ filters.state }}{% endif %}
+    </h1>
+    {% if check_in and check_out %}
+      <p class="muted">{{ check_in|nice_date }} to {{ check_out|nice_date }} · only stays with a room free are shown</p>
+    {% else %}
+      <p class="muted">Add dates to see what is actually free.</p>
+    {% endif %}
+  </div>
+
+  {% if results %}
+    <div class="card-grid card-grid-2">
+      {% for p in results %}{{ stay_card(p, check_in, check_out, p.reason) }}{% endfor %}
+    </div>
+    {% if results|length > 3 and ai_status.enabled %}
+      <p class="tiny muted">The first three reasons are written by the model and checked against the property data. The rest are the plain facts.</p>
+    {% endif %}
+  {% else %}
+    <div class="empty">
+      <h2>Nothing matched</h2>
+      <p>Try a wider budget, fewer guests, another place, or other dates.</p>
+      <a class="btn" href="{{ url_for('pages.search') }}">Browse every stay</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

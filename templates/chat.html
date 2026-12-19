@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}StaySouth · plan the trip in a sentence{% endblock %}
+{% block body_class %}chat-page{% endblock %}
+
+{% block content %}
+<section class="chat-shell">
+  <div class="chat-head">
+    <div class="chat-head-inner">
+      <div>
+        <p class="eyebrow">The concierge</p>
+        <h1>Tell me the trip.</h1>
+        <p class="chat-sub">Stays, prices, availability, a day plan and the booking itself, all in this window.</p>
+      </div>
+      <div class="chat-badges">
+        {% if ai_status.enabled %}
+          <span class="badge badge-model" title="The model reads each message; the app runs every action.">
+            {{ ai_status.model }} reading the conversation
+          </span>
+        {% else %}
+          <span class="badge badge-rules" title="No API key on this copy, so the same conversation runs on rules.">
+            Guided mode: no model key on this copy
+          </span>
+        {% endif %}
+        <a class="badge badge-quiet" href="{{ url_for('pages.browse') }}">Prefer a form?</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-scroll" id="chat-scroll">
+    <div class="chat-thread" id="chat-thread">
+      {% from "_chat_message.html" import render %}
+      {% for m in messages %}{{ render(m, conv, loop.last) }}{% endfor %}
+      {% if messages|length == 1 %}
+        <div class="chat-intro">
+          <div>
+            <strong>It searches the real stays</strong>
+            <span>23 properties in Karnataka, Kerala, Tamil Nadu and Andhra Pradesh, filtered from what you say.</span>
+          </div>
+          <div>
+            <strong>It answers from the record</strong>
+            <span>Price, guest limit, rooms free for your dates and the listed amenities, read from the row.</span>
+          </div>
+          <div>
+            <strong>It plans and it books</strong>
+            <span>A day plan built from real places nearby, then a booking written to the database with a reference.</span>
+          </div>
+        </div>
+      {% endif %}
+      <div id="latest" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <div class="chat-compose-wrap">
+    <form class="chat-compose" id="chat-compose" method="post"
+          action="{{ url_for('pages.chat_post', conversation_id=conv.id) }}">
+      <label class="sr-only" for="chat-input">Your message</label>
+      <textarea id="chat-input" name="message" rows="1" required
+                placeholder="A quiet homestay in Coorg for two"></textarea>
+      <button class="btn btn-send" type="submit">Send</button>
+    </form>
+    <div class="chat-under">
+      <span class="tiny muted">Demo bookings: nothing is charged, no property is contacted{% if demo_mode %}, and any email address or phone number you type is stripped out before it is stored{% endif %}.</span>
+      <form method="post" action="{{ url_for('pages.chat_reset', conversation_id=conv.id) }}">
+        <button class="link-button" type="submit">Start over</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/chat.js') }}" defer></script>
+{% endblock %}
