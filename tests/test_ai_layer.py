@@ -219,7 +219,7 @@ class ModelFilterTests(FakeServerTests):
         use_no_model()
         reading = nlsearch.interpret(self.conn, "resort in kerala with a pool")
         self.assertEqual(reading["source"], "rules")
-        self.assertIn("no gemini_api_key", reading["notice"].lower())
+        self.assertIn("keyword matching", reading["notice"].lower())
 
 
 class ReasonTests(FakeServerTests):
@@ -292,7 +292,7 @@ class PlannerTests(FakeServerTests):
         self.assertEqual(plan["state"], "off")
         self.assertEqual(plan["days"], [])
         self.assertGreaterEqual(len(plan["places"]), 2)
-        self.assertIn("no API", plan["message"])
+        self.assertIn("without a key", plan["message"].lower())
 
     def test_a_good_plan_is_accepted_and_dated(self):
         use_model({
@@ -389,7 +389,7 @@ class RouteTests(FakeServerTests):
         self.assertEqual(response.status_code, 200)
         self.assertIn("A plan for your days", body)
         self.assertIn("Eravikulam", body)
-        self.assertIn("no API", body)
+        self.assertIn("Without a key", body)
 
     def test_api_trip_reports_its_source(self):
         payload = self.client.get("/api/trip?q=resort%20in%20kerala%20with%20a%20pool").get_json()

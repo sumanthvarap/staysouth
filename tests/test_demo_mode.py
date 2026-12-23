@@ -123,8 +123,8 @@ class DemoModeTests(unittest.TestCase):
         self.assertNotIn("9847012345", text)
 
         # And the page says plainly what it is.
-        self.assertIn("demo booking", booked["text"].lower())
         self.assertIn("nothing is charged", booked["text"].lower())
+        self.assertIn("no contact details were stored", booked["text"].lower())
 
     def test_the_api_books_under_the_placeholder_too(self):
         slug = self.conn.execute("SELECT slug FROM properties ORDER BY id LIMIT 1").fetchone()["slug"]
@@ -186,7 +186,7 @@ class DemoModeTests(unittest.TestCase):
         page = self.client.get("/stays/" + slug).get_data(as_text=True)
         self.assertNotIn('name="guest_email"', page)
         self.assertNotIn('name="guest_phone"', page)
-        self.assertIn("Demo mode: no details are collected", page)
+        self.assertIn("No details are collected", page)
 
     def test_the_confirmation_page_says_sample_details(self):
         cid = self.open_chat()
@@ -197,7 +197,7 @@ class DemoModeTests(unittest.TestCase):
         reference = conv["state"]["reference"]
         self.assertTrue(reference)
         page = self.client.get("/booking/" + reference).get_data(as_text=True)
-        self.assertIn("This is a demo booking", page)
+        self.assertIn("No payment was taken", page)
         self.assertIn("no contact details were stored", page)
         self.assertNotIn(demo.PLACEHOLDER_EMAIL, page)
 
