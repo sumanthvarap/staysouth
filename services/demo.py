@@ -19,7 +19,7 @@ which is what the test suite does for the flows that check real details.
 import os
 import re
 
-PLACEHOLDER_NAME = "Demo guest"
+PLACEHOLDER_NAME = "Sample guest"
 PLACEHOLDER_EMAIL = "demo@example.com"
 PLACEHOLDER_PHONE = "0000000000"
 
