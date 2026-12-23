@@ -166,7 +166,7 @@ and some of them will type their real name, email address and phone number into 
 form on a site that belongs to me. Demo mode is on by default so that nothing of theirs ends
 up in my database:
 
-- a booking is written under the placeholder guest `Demo guest / demo@example.com`, whatever
+- a booking is written under the placeholder guest `Sample guest / demo@example.com`, whatever
   was typed, and the notes field is dropped;
 - the concierge never asks for a name, an email or a phone number, because it has nothing to
   ask for;
