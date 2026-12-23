@@ -14,7 +14,10 @@
 <body class="{% block body_class %}{% endblock %}">
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="{{ url_for('pages.home') }}">StaySouth<span>.</span></a>
+      <div class="brand-block">
+        <a class="brand" href="{{ url_for('pages.home') }}">StaySouth<span>.</span></a>
+        <span class="brand-byline">Sumanth Varap <a href="mailto:sumanthvarap18@gmail.com">sumanthvarap18@gmail.com</a></span>
+      </div>
       <nav class="site-nav">
         <a href="{{ url_for('pages.home') }}">Plan a trip</a>
         <a href="{{ url_for('pages.browse') }}">Browse stays</a>
