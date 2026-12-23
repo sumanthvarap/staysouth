@@ -708,3 +708,15 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 18px 0; }
   .chat-intro { grid-template-columns: 1fr; gap: 12px; }
   .chat-shell { padding: 0 14px; }
 }
+
+/* A quiet note where a statement has to be made without shouting. */
+.notice-quiet {
+  border: 1px solid #e6e6e0;
+  background: #fafaf6;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 12px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
