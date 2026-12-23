@@ -37,7 +37,7 @@
     <div class="facts">
       <div><span class="fact-label">From</span><strong>{{ p.price_per_night|inr }}</strong> / night</div>
       <div><span class="fact-label">Guests</span><strong>{{ p.max_guests }}</strong> per room</div>
-      <div><span class="fact-label">Rooms</span><strong>{{ p.rooms }}</strong> in this demo</div>
+      <div><span class="fact-label">Rooms</span><strong>{{ p.rooms }}</strong></div>
       <div><span class="fact-label">Free on your dates</span><strong id="facts-free">{{ rooms_free }}</strong></div>
     </div>
 
@@ -139,7 +139,7 @@
     <h2>About this listing</h2>
     <p class="tiny muted">
       {{ p.source_note }} The price shown is an indicative "from" rate in rupees, the room count is
-      sample inventory for this demo, and the photos are Creative Commons pictures of the area
+      sample inventory, and the photos are Creative Commons pictures of the area
       rather than photographs of the property.
     </p>
   </div>
@@ -186,17 +186,16 @@
 
       <div class="estimate" id="estimate">
         <div class="estimate-row"><span>Total for the stay</span><strong>{{ (p.price_per_night * nights)|inr }}</strong></div>
-        <p class="tiny muted">Includes a 2% demo service fee. No payment is taken.</p>
+        <p class="tiny muted">Includes a 2% service fee. No payment is taken.</p>
       </div>
 
       <hr>
 
       {% if demo_mode %}
-        <div class="demo-note">
-          <strong>Demo mode: no details are collected.</strong>
-          This booking is written under sample guest details ("Demo guest"), so there is
-          nothing to fill in here. Any email address or phone number typed into the chat is
-          stripped out before anything is stored.
+        <div class="notice-quiet">
+          No details are collected here: the booking is written under sample guest details, and
+          any email address or phone number typed into the chat is stripped out before it is
+          stored.
         </div>
       {% else %}
         <label class="stacked">Full name
@@ -218,8 +217,7 @@
 
       <button class="btn btn-block" type="submit" id="book-button">Book this stay</button>
       <p class="tiny muted">
-        This is a demo booking. Nothing is charged, no email is sent, and the property does not
-        receive the booking.
+        Nothing is charged, no email is sent, and the property does not receive the booking.
       </p>
     </form>
   </aside>

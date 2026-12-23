@@ -39,7 +39,7 @@
         {% if ai_status.enabled %}
           {{ ai_status.model }} reads the sentence and picks the filters. The stays come from the database.
         {% else %}
-          Running without the language model here: the sentence is read with keyword matching.
+          Read with keyword matching on this copy, without the language model.
         {% endif %}
       </p>
     </form>
@@ -126,7 +126,7 @@
     <p>
       StaySouth is a working booking site built with Flask and SQLite. The stays are real
       properties in Karnataka, Kerala, Tamil Nadu and Andhra Pradesh, with their real addresses
-      and links. The bookings, prices and room counts are demo data: no payment is taken and
+      and links. The prices and room counts are sample data: no payment is taken and
       nothing reaches the properties. <a href="{{ url_for('pages.credits') }}">Photos</a> are
       Creative Commons pictures of the area.
     </p>

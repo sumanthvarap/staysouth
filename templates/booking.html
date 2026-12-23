@@ -7,10 +7,9 @@
     <p class="eyebrow">Booking confirmed</p>
     <h1>You're going to {{ b.place }}.</h1>
     <p class="confirm-ref">Reference <strong>{{ b.reference }}</strong></p>
-    <div class="demo-note">
-      <strong>This is a demo booking.</strong>
+    <div class="notice-quiet">
       No payment was taken, the property has not been contacted, and no email was sent.
-      {% if demo_mode %}It is held under sample guest details, so no contact details were stored.{% endif %}
+      {% if demo_mode %}The booking is held under sample guest details, so no contact details were stored.{% endif %}
     </div>
     <p class="muted">Keep this reference. You can look the booking up again from Find a booking.</p>
 
@@ -41,9 +40,7 @@
     </div>
 
     <p class="tiny muted">
-      In a real build this page would be followed by an email and a payment step. Here it is
-      the end of the flow: nothing is charged, nothing is sent, and the property never hears
-      about it.
+      Nothing is charged, nothing is sent, and the property never hears about it.
     </p>
   </div>
 </section>
