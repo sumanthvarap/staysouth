@@ -66,6 +66,18 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 18px 0; }
   letter-spacing: -.01em;
 }
 .brand span { color: var(--terra); }
+.brand-block { display: flex; flex-direction: column; gap: 2px; }
+.brand-block .brand { line-height: 1.2; }
+.brand-byline {
+  font-family: var(--font-body);
+  font-size: 11px;
+  line-height: 1.35;
+  letter-spacing: .01em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.brand-byline a { color: inherit; text-decoration: none; }
+.brand-byline a:hover { color: var(--forest-2); text-decoration: underline; }
 .site-nav { display: flex; gap: 22px; margin-left: auto; }
 .site-nav a { color: var(--body); text-decoration: none; font-size: 14.5px; font-weight: 500; }
 .site-nav a:hover { color: var(--forest); }
