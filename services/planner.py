@@ -64,8 +64,8 @@ def for_stay(db, prop, check_in, check_out, forecast=None, generate=False):
         return result
 
     if not model["enabled"]:
-        result["message"] = ("The day-by-day plan is written by Gemini. This copy has no API "
-                             "key, so here are the real places within reach of {} instead."
+        result["message"] = ("The day-by-day plan is written by the model. Without a key on "
+                             "this copy, here are the real places within reach of {}."
                              .format(prop["place"]))
         return result
 

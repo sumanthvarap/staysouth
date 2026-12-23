@@ -269,8 +269,8 @@ def interpret(db, query, guests=None):
         return reading
 
     filters, groups = parse_rules(query, vocab)
-    notice = ("This copy has no GEMINI_API_KEY set, so the sentence was read with keyword "
-              "matching instead of by the model.")
+    notice = ("The sentence was read with keyword matching on this copy, without the "
+              "language model.")
     reading = result(query, filters, groups, "rules", notice, None, [])
     if guests and not reading["filters"].get("guests"):
         reading["filters"]["guests"] = guests

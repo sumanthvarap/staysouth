@@ -673,9 +673,9 @@ def write_booking(conn, conv, prop):
     state["stage"] = "booked"
     conversation.add(
         state, "agent",
-        ("Booked. Your reference is {}. This is a demo booking: nothing is charged, "
-         "the property is not contacted, and it is held under sample guest details, "
-         "so no contact details were stored.").format(reference)
+        ("Booked. Your reference is {}. Nothing is charged and the property is not "
+         "contacted. The booking is held under sample guest details, so no contact "
+         "details were stored.").format(reference)
         if demo.enabled() else
         "Booked. Your reference is {}.".format(reference),
         kind="booking",
