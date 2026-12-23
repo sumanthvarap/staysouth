@@ -25,7 +25,7 @@ The model is not a chat bubble bolted onto a booking site. It is the only interf
 | --- | --- |
 | ![Booking](screenshots/04-booking.jpg) | ![Mobile](screenshots/06-mobile.jpg) |
 
-The screenshots are from a copy with no API key, so the badge says guided mode and the sentences are the app's own. With a key the same page shows the model name and the model writes the sentences; the cards, the facts, the plan and the booking are the same either way.
+The screenshots are from a copy with no API key, so the line under the composer says guided mode and the sentences are the app's own. With a key the same page shows the model name and the model writes the sentences; the cards, the facts, the plan and the booking are the same either way.
 
 ## The architecture
 
@@ -103,7 +103,7 @@ The `booking` draft is what makes the confirmation trustworthy. It is created wh
 
 ### Without an API key
 
-The site runs the same conversation with no key at all. `rules_turn()` reads the message with keyword matching and a small date parser ("next weekend", "24 to 26 December", "for three nights from 3 January"), and the same actions run. The replies are plainer because the app writes them, and the header says **Guided mode** so nobody is confused about what they are looking at. The plan falls back to the app's own layout of the real places.
+The site runs the same conversation with no key at all. `rules_turn()` reads the message with keyword matching and a small date parser ("next weekend", "24 to 26 December", "for three nights from 3 January"), and the same actions run. The replies are plainer because the app writes them, and a line under the composer says **guided mode** so nobody is confused about what they are looking at. The plan falls back to the app's own layout of the real places.
 
 A key is one environment variable:
 
