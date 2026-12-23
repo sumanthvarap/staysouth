@@ -21,9 +21,7 @@ The model is not a chat bubble bolted onto a booking site. It is the only interf
 | --- | --- |
 | ![Stays in the conversation](screenshots/02-conversation.jpg) | ![Day plan](screenshots/03-plan.jpg) |
 
-| The booking it writes | On a phone |
-| --- | --- |
-| ![Booking](screenshots/04-booking.jpg) | ![Mobile](screenshots/06-mobile.jpg) |
+![The booking it writes](screenshots/04-booking.jpg)
 
 The screenshots are from a copy with no API key, so the line under the composer says guided mode and the sentences are the app's own. With a key the same page shows the model name and the model writes the sentences; the cards, the facts, the plan and the booking are the same either way.
 
